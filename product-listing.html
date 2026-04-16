@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Featured Products</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #f0f0f0;
+      min-height: 100vh;
+      padding: 2.5rem 2rem;
+      color: #1a1a1a;
+    }
+
+    header {
+      max-width: 1100px;
+      margin: 0 auto 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    header h1 {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: #111;
+    }
+
+    .cart-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      color: #111;
+      font-weight: 500;
+    }
+
+    .cart-pill {
+      background: #E24B4A;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 14px;
+      border-radius: 20px;
+      transition: transform 0.25s;
+      display: inline-block;
+    }
+
+    .cart-pill.bump { transform: scale(1.3); }
+
+    .shop {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 28px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 32px rgba(0,0,0,0.12);
+    }
+
+    .img-wrap {
+      position: relative;
+      overflow: hidden;
+      background: #e8e8e8;
+      aspect-ratio: 4 / 3;
+    }
+
+    .img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+
+    .card:hover .img-wrap img { transform: scale(1.05); }
+
+    .badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .badge-new  { background: #2563EB; color: #fff; }
+    .badge-sale { background: #F59E0B; color: #fff; }
+
+    .wishlist {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.92);
+      border: 1px solid rgba(0,0,0,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background 0.15s;
+      user-select: none;
+      color: #aaa;
+    }
+
+    .wishlist:hover { background: #fff; }
+    .wishlist.liked { color: #E24B4A; }
+
+    .info { padding: 18px 20px 22px; }
+
+    .category {
+      font-size: 11px;
+      color: #999;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .name {
+      font-size: 20px;
+      font-weight: 700;
+      color: #111;
+      margin-bottom: 10px;
+      line-height: 1.3;
+    }
+
+    .rating {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .stars { color: #F59E0B; font-size: 14px; letter-spacing: 1px; }
+    .rcount { font-size: 13px; color: #F59E0B; font-weight: 500; }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .price { font-size: 22px; font-weight: 700; color: #111; }
+    .price-old { font-size: 14px; color: #bbb; text-decoration: line-through; }
+
+    .add-btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 10px;
+      border: 1.5px solid #ddd;
+      background: #fff;
+      color: #111;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
+    }
+
+    .add-btn:hover { background: #f5f5f5; border-color: #bbb; }
+    .add-btn:active { transform: scale(0.97); }
+    .add-btn.added { background: #16A34A; border-color: #16A34A; color: #fff; }
+
+    @media (max-width: 600px) {
+      .shop { grid-template-columns: 1fr; }
+      header h1 { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Featured Products</h1>
+    <div class="cart-bar">
+      <span>Cart</span>
+      <span class="cart-pill" id="cartPill">0 items</span>
+    </div>
+  </header>
+
+  <div class="shop" id="shop"></div>
+
+  <script>
+    const products = [
+      {
+        id: 1,
+        name: "Urban Travel Backpack",
+        category: "Fashion",
+        price: 49,
+        oldPrice: null,
+        badge: "new",
+        rating: 5,
+        reviews: 156,
+        img: "https://images.unsplash.com/photo-1585386959984-a4155224a1ad?w=600&h=450&fit=crop&auto=format"
+      },
+      {
+        id: 2,
+        name: "Premium Coffee Set",
+        category: "Kitchen",
+        price: 35,
+        oldPrice: 55,
+        badge: "sale",
+        rating: 4,
+        reviews: 98,
+        img: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=600&h=450&fit=crop&auto=format"
+      },
+      {
+        id: 3,
+        name: "Modern Lounge Chair",
+        category: "Home",
+        price: 120,
+        oldPrice: null,
+        badge: null,
+        rating: 5,
+        reviews: 210,
+        img: "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=600&h=450&fit=crop&auto=format"
+      }
+    ];
+
+    let cartCount = 0;
+    const liked = new Set();
+    const added = new Set();
+
+    function stars(rating) {
+      return '★'.repeat(rating) + '☆'.repeat(5 - rating);
+    }
+
+    function render() {
+      document.getElementById('shop').innerHTML = products.map(p => `
+        <div class="card">
+          <div class="img-wrap">
+            <img src="${p.img}" alt="${p.name}" loading="lazy">
+            ${p.badge ? `<span class="badge badge-${p.badge}">${p.badge.toUpperCase()}</span>` : ''}
+            <div class="wishlist ${liked.has(p.id) ? 'liked' : ''}" onclick="toggleLike(${p.id})" title="Save">
+              ${liked.has(p.id) ? '♥' : '♡'}
+            </div>
+          </div>
+          <div class="info">
+            <p class="category">${p.category}</p>
+            <p class="name">${p.name}</p>
+            <div class="rating">
+              <span class="stars">${stars(p.rating)}</span>
+              <span class="rcount">(${p.reviews})</span>
+            </div>
+            <div class="price-row">
+              <span class="price">$${p.price}</span>
+              ${p.oldPrice ? `<span class="price-old">$${p.oldPrice}</span>` : ''}
+            </div>
+            <button class="add-btn ${added.has(p.id) ? 'added' : ''}" onclick="addToCart(${p.id})">
+              ${added.has(p.id) ? '✓ Added to cart' : '+ Add to cart'}
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleLike(id) {
+      liked.has(id) ? liked.delete(id) : liked.add(id);
+      render();
+    }
+
+    function addToCart(id) {
+      if (added.has(id)) return;
+      added.add(id);
+      cartCount++;
+      const pill = document.getElementById('cartPill');
+      pill.textContent = cartCount + (cartCount === 1 ? ' item' : ' items');
+      pill.classList.add('bump');
+      setTimeout(() => pill.classList.remove('bump'), 280);
+      render();
+      setTimeout(() => { added.delete(id); render(); }, 2500);
+    }
+
+    render();
+  </script>
+</body>
+</html>
